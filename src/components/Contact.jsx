@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Mail, Phone, MapPin, Send, Loader } from "lucide-react";
+import { Mail, Phone, MapPin, Send, Loader, Instagram, Linkedin, Youtube, Facebook, Twitter } from "lucide-react";
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -18,11 +18,37 @@ export default function Contact() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      setFormData({ name: "", email: "", subject: "", message: "" });
-      alert("Thank you! We'll get back to you soon.");
-    }, 1500);
+
+    // Build a plain-text message using the form data
+    const plainMessage = `New contact request from Tech Prayoga site
+
+Name: ${String(formData.name || "-")}
+Email: ${String(formData.email || "-")}
+Subject: ${String(formData.subject || "-")}
+Message:
+${String(formData.message || "-")}
+
+This message was submitted from the contact form on Tech Prayoga website.`;
+
+    try {
+      const subject = formData.subject ? `Contact: ${formData.subject}` : `Contact form submission from ${formData.name || 'Website Visitor'}`;
+      const mailto = `mailto:info@techprayoga.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(plainMessage)}`;
+      window.location.href = mailto;
+
+      // Reset UI after short delay
+      setTimeout(() => {
+        setLoading(false);
+        setFormData({ name: "", email: "", subject: "", message: "" });
+        alert("Your default mail client was opened with a prefilled message. Please review and send the email to complete.");
+      }, 900);
+    } catch (err) {
+      // Fallback to the previous fake success behaviour if anything fails
+      setTimeout(() => {
+        setLoading(false);
+        setFormData({ name: "", email: "", subject: "", message: "" });
+        alert("Thank you! We'll get back to you soon.");
+      }, 1200);
+    }
   };
 
   const contactInfo = [
@@ -49,7 +75,7 @@ export default function Contact() {
   ];
 
   return (
-    <section id="contact" className="min-h-screen w-full bg-gradient-to-br from-slate-900 via-indigo-900 to-slate-900 py-20 px-4 md:px-8 overflow-hidden">
+    <section id="contact" className="min-h-screen w-full bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 py-20 px-4 md:px-8 overflow-hidden">
       <style>{`
         @keyframes slideInUp {
           from {
@@ -207,17 +233,28 @@ export default function Contact() {
 
             {/* Quick Links */}
             <div className="pt-8 slide-in-up" style={{ animationDelay: "0.45s" }}>
-              <h3 className="text-lg font-bold text-white mb-4">Follow Us</h3>
-              <div className="flex gap-4">
-                {["LinkedIn", "Twitter", "Facebook", "Instagram"].map((social, i) => (
-                  <button
-                    key={i}
-                    className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white hover:shadow-lg transition-all duration-300 transform hover:scale-110 active:scale-95 flex items-center justify-center font-semibold text-sm"
-                  >
-                    {social[0]}
-                  </button>
-                ))}
-              </div>
+                <h3 className="text-lg font-bold text-white mb-4">Follow Us</h3>
+                <div className="flex gap-4 items-center">
+                  {[
+                    { Icon: Instagram, href: "https://www.instagram.com/techprayogaitsolutions/?igsh=MTJscWY3cWhxZ2d5Zg%3D%3D&utm_source=qr#" , label: 'Instagram'},
+                    { Icon: Linkedin, href: "#", label: 'LinkedIn' },
+                    { Icon: Youtube, href: "#", label: 'YouTube' },
+                    { Icon: Facebook, href: "#", label: 'Facebook' },
+                    { Icon: Twitter, href: "#", label: 'Twitter' },
+                  ].map((s, i) => (
+                    <a
+                      key={i}
+                      href={s.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={s.label}
+                      className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white hover:shadow-xl transition-transform duration-300 transform hover:scale-110 active:scale-95 flex items-center justify-center"
+                      style={{ boxShadow: '0 6px 18px rgba(2,6,23,0.4)' }}
+                    >
+                      <s.Icon className="w-5 h-5 md:w-6 md:h-6" />
+                    </a>
+                  ))}
+                </div>
             </div>
           </div>
 
@@ -319,20 +356,27 @@ export default function Contact() {
           </div>
         </div>
 
-        {/* Map Section Placeholder */}
+        {/* Map Section - Google Maps embed for Rajajinagar */}
         <div className="slide-in-up mb-12">
-          <div className="relative h-64 md:h-80 rounded-3xl overflow-hidden border-2 border-indigo-400/30 shadow-2xl bg-gradient-to-br from-indigo-600/20 to-blue-600/20 backdrop-blur-xl">
-            {/* Placeholder for Map */}
-            <div className="w-full h-full flex items-center justify-center">
-              <div className="text-center">
-                <MapPin className="w-16 h-16 text-indigo-400/50 mx-auto mb-4 float-icon" />
-                <p className="text-indigo-300 text-lg font-semibold">
-                  Rajaji Nagar, Bengaluru - 560022
-                </p>
-                <p className="text-indigo-300/70 mt-2">
-                  Locate us on map for directions
-                </p>
-              </div>
+          <div className="relative h-64 md:h-96 rounded-3xl overflow-hidden border-2 border-indigo-400/30 shadow-2xl bg-white/5">
+            <iframe
+              title="Tech Prayoga - Rajajinagar Map"
+              src="https://maps.google.com/maps?q=Rajajinagar%20Bengaluru&t=&z=15&ie=UTF8&iwloc=&output=embed"
+              className="w-full h-full border-0"
+              allowFullScreen
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+            <div className="absolute top-4 left-4 bg-gradient-to-r from-indigo-600/40 to-blue-600/40 text-white px-3 py-2 rounded-md backdrop-blur-sm">
+              <p className="text-sm font-semibold">Rajajinagar, Bengaluru</p>
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=Rajajinagar+Bengaluru"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs text-indigo-100/90 hover:underline"
+              >
+                Open in Google Maps
+              </a>
             </div>
           </div>
         </div>

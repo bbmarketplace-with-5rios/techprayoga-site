@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from "react";
-import { ChevronUp, ChevronDown } from "lucide-react";
+import React, { useEffect, useState } from "react";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import Services from "./components/Services";
@@ -10,140 +9,38 @@ import Contact from "./components/Contact";
 import Footer from "./components/Footer";
 
 export default function App(){
-  const [currentPage, setCurrentPage] = useState(0);
-  const [isScrolling, setIsScrolling] = useState(false);
-  const [showNavigation, setShowNavigation] = useState(false);
-
-  const pages = [
-    { id: "hero", component: Hero, bgColor: "bg-slate-900" },
-    { id: "services", component: Services, bgColor: "bg-slate-50" },
-    { id: "solutions", component: Solutions, bgColor: "bg-slate-900" },
-    { id: "about", component: About, bgColor: "bg-slate-50" },
-    { id: "contact", component: Contact, bgColor: "bg-slate-900" },
-  ];
+  const [activeSection, setActiveSection] = useState('hero');
+  const [navOpen, setNavOpen] = useState(false);
 
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (isScrolling) return;
-
-      if (e.key === "ArrowDown" && currentPage < pages.length - 1) {
-        e.preventDefault();
-        setIsScrolling(true);
-        scrollToPage(currentPage + 1);
-        setTimeout(() => setIsScrolling(false), 800);
-      } else if (e.key === "ArrowUp" && currentPage > 0) {
-        e.preventDefault();
-        setIsScrolling(true);
-        scrollToPage(currentPage - 1);
-        setTimeout(() => setIsScrolling(false), 800);
-      }
-    };
-
-    const handleScroll = (e) => {
-      if (isScrolling) return;
-
-      // Check if scrolling on the main container
-      const scrollDelta = e.deltaY || e.wheelDelta;
-      
-      if (Math.abs(scrollDelta) > 50) {
-        setIsScrolling(true);
-        
-        if (scrollDelta > 0 && currentPage < pages.length - 1) {
-          scrollToPage(currentPage + 1);
-        } else if (scrollDelta < 0 && currentPage > 0) {
-          scrollToPage(currentPage - 1);
+    const sections = ['hero','services','solutions','about','contact'];
+    const updateActive = () => {
+      let closest = null;
+      let minDist = Infinity;
+      sections.forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        const dist = Math.abs(rect.top - window.innerHeight * 0.2);
+        if (dist < minDist) {
+          minDist = dist;
+          closest = id;
         }
-
-        setTimeout(() => setIsScrolling(false), 800);
-      }
+      });
+      if (closest) setActiveSection(closest);
     };
 
-    window.addEventListener("keydown", handleKeyDown);
-    window.addEventListener("wheel", handleScroll, { passive: true });
-
+    updateActive();
+    window.addEventListener('scroll', updateActive, { passive: true });
+    window.addEventListener('resize', updateActive);
     return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      window.removeEventListener("wheel", handleScroll);
+      window.removeEventListener('scroll', updateActive);
+      window.removeEventListener('resize', updateActive);
     };
-  }, [currentPage, isScrolling, pages.length]);
-
-  useEffect(() => {
-    setShowNavigation(currentPage > 0 || currentPage < pages.length - 1);
-  }, [currentPage, pages.length]);
-
-  const scrollToPage = (pageIndex) => {
-    setCurrentPage(Math.max(0, Math.min(pageIndex, pages.length - 1)));
-  };
-
+  }, []);
   return (
-    <div className="font-sans text-slate-800 overflow-hidden">
+    <div className="font-sans text-slate-800">
       <style>{`
-        @keyframes slideInUp {
-          from {
-            opacity: 0;
-            transform: translateY(60px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-        @keyframes slideOutDown {
-          from {
-            opacity: 1;
-            transform: translateY(0);
-          }
-          to {
-            opacity: 0;
-            transform: translateY(60px);
-          }
-        }
-        @keyframes slideInDown {
-          from {
-            opacity: 0;
-            transform: translateY(-60px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-        @keyframes slideOutUp {
-          from {
-            opacity: 1;
-            transform: translateY(0);
-          }
-          to {
-            opacity: 0;
-            transform: translateY(-60px);
-          }
-        }
-        @keyframes buttonBounce {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-8px); }
-        }
-        @keyframes floatNav {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-5px); }
-        }
-        .page-enter {
-          animation: slideInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .page-exit {
-          animation: slideOutDown 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .page-enter-reverse {
-          animation: slideInDown 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .page-exit-reverse {
-          animation: slideOutUp 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .nav-button-bounce {
-          animation: buttonBounce 2s ease-in-out infinite;
-        }
-        .nav-button-float {
-          animation: floatNav 3s ease-in-out infinite;
-        }
         html {
           scroll-behavior: smooth;
         }
@@ -152,77 +49,104 @@ export default function App(){
       <Navbar />
       
       <main className="relative">
-        {/* Page Container */}
-        <div className="min-h-screen">
-          {currentPage === 0 && <Hero />}
-          {currentPage === 1 && <Services />}
-          {currentPage === 2 && <Solutions />}
-          {currentPage === 3 && <About />}
-          {currentPage === 4 && <Contact />}
-        </div>
-
-        {/* Navigation Buttons */}
-        <div className="fixed right-6 md:right-10 bottom-10 md:bottom-20 z-40 flex flex-col gap-4">
-          {/* Up Button */}
-          {currentPage > 0 && (
-            <button
-              onClick={() => {
-                setIsScrolling(true);
-                scrollToPage(currentPage - 1);
-                setTimeout(() => setIsScrolling(false), 800);
-              }}
-              className="nav-button-float group p-4 bg-gradient-to-r from-indigo-600 to-blue-600 text-white rounded-full shadow-2xl hover:shadow-indigo-600/50 hover:scale-110 transition-all duration-300 transform active:scale-95"
-              title="Previous page"
-            >
-              <ChevronUp className="w-6 h-6 md:w-7 md:h-7 group-hover:-translate-y-1 transition-transform" />
-            </button>
-          )}
-
-          {/* Down Button */}
-          {currentPage < pages.length - 1 && (
-            <button
-              onClick={() => {
-                setIsScrolling(true);
-                scrollToPage(currentPage + 1);
-                setTimeout(() => setIsScrolling(false), 800);
-              }}
-              className="nav-button-bounce group p-4 bg-gradient-to-r from-indigo-600 to-blue-600 text-white rounded-full shadow-2xl hover:shadow-indigo-600/50 hover:scale-110 transition-all duration-300 transform active:scale-95"
-              title="Next page"
-            >
-              <ChevronDown className="w-6 h-6 md:w-7 md:h-7 group-hover:translate-y-1 transition-transform" />
-            </button>
-          )}
-        </div>
-
-        {/* Progress Indicators */}
-        <div className="fixed left-6 md:left-10 bottom-10 md:bottom-20 z-40 flex flex-col gap-3 hidden md:flex">
-          {pages.map((page, index) => (
-            <button
-              key={page.id}
-              onClick={() => {
-                setIsScrolling(true);
-                scrollToPage(index);
-                setTimeout(() => setIsScrolling(false), 800);
-              }}
-              className={`w-3 h-3 md:w-4 md:h-4 rounded-full transition-all duration-300 transform hover:scale-125 ${
-                index === currentPage
-                  ? "bg-gradient-to-r from-indigo-600 to-blue-600 scale-125 shadow-lg"
-                  : "bg-indigo-400/40 hover:bg-indigo-400/70"
-              }`}
-              title={page.id}
-            />
-          ))}
-        </div>
-
-        {/* Page Name Indicator */}
-        <div className="fixed top-24 md:top-28 left-6 md:left-10 z-40 hidden md:block">
-          <div className="text-indigo-400 font-bold text-sm uppercase tracking-widest opacity-75 hover:opacity-100 transition-opacity">
-            {pages[currentPage].id}
-          </div>
-        </div>
+        {/* Normal scrollable content */}
+        <Hero />
+        <Services />
+        <Solutions />
+        <About />
+        <Contact />
+        <Footer />
       </main>
 
-      {currentPage === pages.length - 1 && <Footer />}
+      {/* Fixed Move-to-Top button (bottom-right) */}
+      <button
+        aria-label="Scroll to top"
+        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        className="fixed right-4 bottom-6 z-50 w-12 h-12 rounded-lg bg-gradient-to-br from-indigo-600 to-blue-600 text-white shadow-lg hover:scale-105 transform transition-transform"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
+        </svg>
+      </button>
+
+      {/* Section Nav - vertical on desktop, bottom row on mobile */}
+      {/* Desktop: fixed left center */}
+      <nav aria-label="Sections" className="hidden sm:flex fixed left-3 top-1/2 transform -translate-y-1/2 z-40 flex-col gap-2">
+        {/* Show only active section by default; click to expand the full list */}
+        <button
+          onClick={() => setNavOpen((v) => !v)}
+          className={`px-3 py-1 rounded-md ${navOpen ? 'bg-indigo-600/60 text-white' : 'bg-white/5 text-indigo-200'} text-sm font-semibold ${activeSection ? 'animate-pulse' : ''}`}
+        >
+          {activeSection ? activeSection.charAt(0).toUpperCase() + activeSection.slice(1) : 'Section'}
+        </button>
+
+        {navOpen && (
+          <div className="mt-2 flex flex-col gap-2">
+            {[
+              { id: 'hero', label: 'Hero' },
+              { id: 'services', label: 'Services' },
+              { id: 'solutions', label: 'Certificates' },
+              { id: 'about', label: 'About' },
+              { id: 'contact', label: 'Contact' },
+            ].map((s) => (
+              <button
+                key={s.id}
+                onClick={() => {
+                  setNavOpen(false);
+                  if (s.id === 'hero') window.scrollTo({ top: 0, behavior: 'smooth' });
+                  else {
+                    const el = document.getElementById(s.id);
+                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }
+                }}
+                className={`px-3 py-1 rounded-md text-sm font-semibold ${activeSection === s.id ? 'bg-indigo-600 text-white' : 'bg-white/5 text-indigo-200'} hover:bg-indigo-600/40 hover:text-white`}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </nav>
+
+      {/* Mobile: bottom-left row */}
+      <nav aria-label="Sections mobile" className="flex sm:hidden fixed left-3 bottom-4 z-40 gap-2 items-end">
+        {/* Mobile shows active label only; tap to expand */}
+        <div className="relative">
+          <button
+            onClick={() => setNavOpen((v) => !v)}
+            className="px-3 py-2 rounded-lg bg-gradient-to-br from-indigo-600 to-blue-600 text-white shadow-md text-xs font-semibold animate-pulse"
+          >
+            {activeSection === 'hero' ? 'Top' : activeSection === 'solutions' ? 'Certs' : activeSection.charAt(0).toUpperCase() + activeSection.slice(1)}
+          </button>
+
+          {navOpen && (
+            <div className="absolute -left-1 bottom-12 bg-slate-900/80 p-2 rounded-lg shadow-lg flex gap-2">
+              {[
+                { id: 'hero', label: 'Top' },
+                { id: 'services', label: 'Services' },
+                { id: 'solutions', label: 'Certs' },
+                { id: 'about', label: 'About' },
+                { id: 'contact', label: 'Contact' },
+              ].map((s) => (
+                <button
+                  key={s.id}
+                  onClick={() => {
+                    setNavOpen(false);
+                    if (s.id === 'hero') window.scrollTo({ top: 0, behavior: 'smooth' });
+                    else {
+                      const el = document.getElementById(s.id);
+                      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                  }}
+                  className={`px-2 py-1 rounded-md text-xs font-semibold ${activeSection === s.id ? 'bg-indigo-600 text-white' : 'bg-white/5 text-indigo-200'}`}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </nav>
     </div>
   );
 }

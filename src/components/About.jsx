@@ -37,7 +37,10 @@ export default function About() {
   ];
 
   return (
-    <section id="about" className="h-screen w-full bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 px-4 md:px-8 flex flex-col items-center justify-center overflow-hidden">
+    <section id="about" className="relative w-full min-h-screen bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 px-4 md:px-8 py-12 sm:py-16 overflow-hidden">
+      {/* Floating decorations to match Hero theme */}
+      <div className="absolute top-10 left-6 w-36 h-36 md:w-56 md:h-56 bg-indigo-600/20 rounded-full blur-3xl animate-float-slow" />
+      <div className="absolute bottom-8 right-8 w-36 h-36 md:w-56 md:h-56 bg-blue-600/20 rounded-full blur-3xl animate-float-slow-2" />
       <style>{`
         @keyframes slideInLeft {
           from {
@@ -83,6 +86,14 @@ export default function About() {
           0%, 100% { transform: translateY(0px); }
           50% { transform: translateY(-15px); }
         }
+        @keyframes floatSlow {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-30px); }
+        }
+        @keyframes floatSlow2 {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(30px); }
+        }
         @keyframes countUp {
           from { opacity: 0; }
           to { opacity: 1; }
@@ -113,31 +124,37 @@ export default function About() {
         .pulse-glow {
           animation: pulseGlow 2s ease-in-out infinite;
         }
+        .animate-float-slow {
+          animation: floatSlow 6s ease-in-out infinite;
+        }
+        .animate-float-slow-2 {
+          animation: floatSlow2 8s ease-in-out infinite;
+        }
       `}</style>
 
-      <div className="w-full max-w-6xl h-full flex flex-col gap-4 md:gap-6">
+      <div className="relative z-10 w-full max-w-6xl mx-auto px-4 flex flex-col gap-4 md:gap-6">
         {/* Header Section */}
         <div className="text-center pt-6 md:pt-8 pb-2 md:pb-4 slide-in-down">
           <span className="inline-block px-3 md:px-4 py-1 md:py-2 bg-indigo-600/10 text-indigo-600 rounded-full text-xs md:text-sm font-semibold mb-2 md:mb-6 border border-indigo-200">
             Who We Are
           </span>
-          <h1 className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-bold bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent mb-2 md:mb-6">
+          <h1 className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-bold bg-gradient-to-r from-indigo-400 via-blue-400 to-indigo-400 bg-clip-text text-transparent mb-2 md:mb-6">
             Tech Prayoga
           </h1>
-          <p className="text-xs sm:text-base md:text-xl text-slate-700 max-w-3xl mx-auto leading-relaxed px-2">
+          <p className="text-xs sm:text-base md:text-xl text-indigo-200 max-w-3xl mx-auto leading-relaxed px-2">
             A specialized Information Technology company committed to empowering business transformation through innovative solutions.
           </p>
         </div>
 
         {/* Main Content Grid */}
-        <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 items-center overflow-hidden">
+        <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 items-center overflow-hidden">
           {/* Left Content */}
           <div className="slide-in-left space-y-3 md:space-y-4 overflow-y-auto max-h-full pr-2">
             <div className="space-y-2 md:space-y-4">
-              <h2 className="text-lg sm:text-2xl md:text-4xl font-bold text-slate-900">
+              <h2 className="text-lg sm:text-2xl md:text-4xl font-bold text-indigo-100">
                 Transforming Ideas Into Reality
               </h2>
-              <p className="text-xs sm:text-base md:text-lg text-slate-600 leading-relaxed">
+              <p className="text-xs sm:text-base md:text-lg text-indigo-200 leading-relaxed">
                 With over a decade of experience in the IT industry, Tech Prayoga has established itself as a trusted partner for businesses seeking digital transformation.
               </p>
             </div>
@@ -156,22 +173,22 @@ export default function About() {
                   style={{ animationDelay: `${i * 0.1}s` }}
                   className="slide-in-left flex items-start gap-2 md:gap-3"
                 >
-                  <CheckCircle className="w-4 h-4 md:w-6 md:h-6 text-green-500 flex-shrink-0 mt-0.5 md:mt-1" />
-                  <span className="text-xs sm:text-base md:text-lg text-slate-700 font-medium">{feature}</span>
+                  <CheckCircle className="w-4 h-4 md:w-6 md:h-6 text-green-400 flex-shrink-0 mt-0.5 md:mt-1" />
+                  <span className="text-xs sm:text-base md:text-lg text-indigo-200 font-medium">{feature}</span>
                 </div>
               ))}
             </div>
           </div>
 
           {/* Right Visual */}
-          <div className="slide-in-right hidden lg:block">
+          <div className="slide-in-right hidden md:block">
             <div className="relative h-48 md:h-64 lg:h-80 rounded-lg md:rounded-2xl overflow-hidden">
               {/* Gradient Background */}
               <div className="absolute inset-0 bg-gradient-to-br from-indigo-600/20 to-blue-600/20 backdrop-blur-xl rounded-lg md:rounded-2xl" />
 
               {/* Animated Icons Grid */}
               <div className="absolute inset-0 p-4 md:p-8 flex items-center justify-center">
-                <div className="grid grid-cols-2 gap-4 md:gap-8">
+                    <div className="grid grid-cols-2 gap-4 md:gap-8">
                   {[
                     { Icon: Code, delay: 0 },
                     { Icon: Lightbulb, delay: 0.2 },
@@ -213,7 +230,7 @@ export default function About() {
                   style={{ animationDelay: `${index * 0.1}s` }}
                   className="slide-in-up group"
                 >
-                  <div className="h-full p-3 md:p-6 bg-white/80 backdrop-blur-xl rounded-lg md:rounded-2xl border border-white/40 shadow-lg hover:shadow-2xl transition-all duration-300 hover:scale-105 overflow-hidden relative">
+                  <div className="h-full p-3 md:p-6 bg-white/5 backdrop-blur-xl rounded-lg md:rounded-2xl border border-white/10 shadow-lg hover:shadow-2xl transition-transform duration-300 hover:scale-105 overflow-hidden relative">
                     {/* Gradient Background */}
                     <div
                       className={`absolute top-0 right-0 w-12 h-12 md:w-24 md:h-24 bg-gradient-to-br ${value.color} opacity-10 rounded-full blur-2xl transition-all duration-300 group-hover:scale-150`}
@@ -224,10 +241,10 @@ export default function About() {
                       <div className={`inline-flex items-center justify-center w-8 h-8 md:w-14 md:h-14 rounded-lg md:rounded-xl bg-gradient-to-br ${value.color} shadow-lg mb-2 md:mb-4 float-icon`}>
                         <Icon className="w-4 h-4 md:w-7 md:h-7 text-white" />
                       </div>
-                      <h3 className="text-xs md:text-xl font-bold text-slate-900 mb-1 md:mb-3">
+                      <h3 className="text-xs md:text-xl font-bold text-indigo-100 mb-1 md:mb-3">
                         {value.title}
                       </h3>
-                      <p className="text-xs md:text-base text-slate-600 leading-relaxed line-clamp-2">
+                        <p className="text-xs md:text-base text-indigo-200 leading-relaxed line-clamp-2">
                         {value.desc}
                       </p>
                     </div>
@@ -240,7 +257,7 @@ export default function About() {
 
         {/* Statistics Section */}
         <div className="pb-4 md:pb-6">
-          <div className="bg-gradient-to-r from-indigo-600 to-blue-600 rounded-lg md:rounded-3xl p-3 md:p-8 lg:p-12 text-white relative overflow-hidden">
+          <div className="bg-white/5 rounded-lg md:rounded-3xl p-3 md:p-8 lg:p-12 text-white relative overflow-hidden border border-white/10">
             {/* Background Pattern */}
             <div className="absolute inset-0 opacity-10">
               <div className="absolute top-0 left-0 w-48 h-48 md:w-96 md:h-96 bg-white rounded-full blur-3xl" />
@@ -249,7 +266,7 @@ export default function About() {
 
             {/* Content */}
             <div className="relative z-10">
-              <h2 className="text-lg md:text-4xl font-bold mb-4 md:mb-8 text-center">Our Impact</h2>
+              <h2 className="text-lg md:text-4xl font-bold mb-4 md:mb-8 text-center text-indigo-100">Our Impact</h2>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6">
                 {highlights.map((stat, i) => (
                   <div
@@ -257,10 +274,10 @@ export default function About() {
                     style={{ animationDelay: `${i * 0.1}s` }}
                     className="slide-in-up text-center"
                   >
-                    <div className="text-xl md:text-4xl lg:text-5xl font-bold mb-1 md:mb-2">
+                    <div className="text-xl md:text-4xl lg:text-5xl font-bold mb-1 md:mb-2 text-indigo-100">
                       {stat.number}
                     </div>
-                    <p className="text-xs md:text-base text-blue-100">{stat.label}</p>
+                    <p className="text-xs md:text-base text-indigo-200">{stat.label}</p>
                   </div>
                 ))}
               </div>
@@ -270,11 +287,11 @@ export default function About() {
 
         {/* CTA Section */}
         <div className="text-center pb-4 md:pb-6 slide-in-up">
-          <div className="inline-block p-3 md:p-8 lg:p-12 bg-gradient-to-r from-indigo-600/10 to-blue-600/10 rounded-lg md:rounded-3xl border border-indigo-200/50 backdrop-blur-sm">
-            <h3 className="text-base sm:text-xl md:text-3xl lg:text-4xl font-bold text-slate-900 mb-2 md:mb-4">
+          <div className="inline-block p-3 md:p-8 lg:p-12 bg-white/5 rounded-lg md:rounded-3xl border border-white/10 backdrop-blur-sm">
+            <h3 className="text-base sm:text-xl md:text-3xl lg:text-4xl font-bold text-indigo-100 mb-2 md:mb-4">
               Ready to Transform?
             </h3>
-            <p className="text-xs sm:text-base md:text-lg text-slate-600 mb-4 md:mb-8 max-w-2xl mx-auto px-2">
+            <p className="text-xs sm:text-base md:text-lg text-indigo-200 mb-4 md:mb-8 max-w-2xl mx-auto px-2">
               Let's discuss how we can help you achieve your digital transformation goals
             </p>
             <button className="px-6 md:px-10 py-2 md:py-4 rounded-lg md:rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-bold text-xs md:text-lg hover:shadow-lg transition-all duration-300 transform hover:scale-105 active:scale-95">

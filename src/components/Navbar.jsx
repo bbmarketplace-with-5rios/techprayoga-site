@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from "react";
-import { Menu, X, Sparkles } from "lucide-react";
+import { Menu, X, Sparkles, Instagram, Linkedin, Youtube, Facebook, Twitter } from "lucide-react";
 import heroImage from "../assets/tech_pragoga.png";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [iconClicked, setIconClicked] = useState(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -158,7 +159,7 @@ export default function Navbar() {
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center gap-8">
-            {["About", "Services", "Solutions", "Career"].map((item, i) => (
+            {["Home", "Services", "Solutions","About","Contact"].map((item, i) => (
               <a
                 key={item}
                 href={`#${item.toLowerCase()}`}
@@ -170,6 +171,8 @@ export default function Navbar() {
               </a>
             ))}
           </nav>
+
+          {/* Social icons are mobile-only; desktop bar intentionally hidden */}
 
           {/* CTA Button & Mobile Menu Button */}
           <div className="flex items-center gap-4">
@@ -218,7 +221,8 @@ export default function Navbar() {
         {/* Mobile Menu Content */}
         <div className="p-6 flex flex-col gap-2 pt-20">
           {/* Mobile Links */}
-          {["About", "Services", "Solutions", "Career", "Contact"].map(
+
+           {["Home", "Services", "Solutions","About","Contact"].map(
             (item, i) => (
               <a
                 key={item}
@@ -251,12 +255,24 @@ export default function Navbar() {
               Connect With Us
             </p>
             <div className="flex gap-3">
-              {["LinkedIn", "Twitter", "Facebook"].map((social) => (
+              {[
+                { Icon: Instagram, href: "https://www.instagram.com/techprayogaitsolutions/?igsh=MTJscWY3cWhxZ2d5Zg%3D%3D&utm_source=qr#", label: 'Instagram' },
+                { Icon: Linkedin, href: "#", label: 'LinkedIn' },
+                { Icon: Youtube, href: "#", label: 'YouTube' },
+                { Icon: Facebook, href: "#", label: 'Facebook' },
+                { Icon: Twitter, href: "#", label: 'Twitter' },
+              ].map((s, i) => (
                 <button
-                  key={social}
-                  className="w-10 h-10 rounded-lg bg-indigo-600/20 text-indigo-400 hover:bg-indigo-600/40 transition-all duration-300 flex items-center justify-center font-bold text-xs hover:scale-110"
+                  key={i}
+                  aria-label={s.label}
+                  onClick={() => {
+                    setIconClicked(s.label);
+                    setTimeout(() => setIconClicked(null), 350);
+                    try { window.open(s.href, "_blank", "noopener,noreferrer"); } catch (e) { window.location.href = s.href; }
+                  }}
+                  className={`w-10 h-10 rounded-lg bg-gradient-to-br from-indigo-600 to-blue-600 text-white hover:shadow-xl transition-transform duration-300 transform hover:scale-110 active:scale-95 flex items-center justify-center ${iconClicked === s.label ? 'animate-pulse scale-95' : ''}`}
                 >
-                  {social[0]}
+                  <s.Icon className="w-4 h-4" />
                 </button>
               ))}
             </div>
